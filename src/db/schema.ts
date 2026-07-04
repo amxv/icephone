@@ -1411,7 +1411,11 @@ export const knowledgeFiles = pgTable(
 	(table) => [
 		index("knowledge_files_team_id_idx").on(table.teamId),
 		index("knowledge_files_source_id_idx").on(table.sourceId),
-		index("knowledge_files_status_idx").on(table.status)
+		index("knowledge_files_status_idx").on(table.status),
+		index("knowledge_files_openai_file_idx").on(
+			table.teamId,
+			table.openaiFileId
+		)
 	]
 )
 
@@ -1890,6 +1894,12 @@ export const callQueue = pgTable(
 		index("call_queue_status_idx").on(table.status),
 		index("call_queue_priority_idx").on(table.priority),
 		index("call_queue_scheduled_time_idx").on(table.scheduledTime),
+		index("call_queue_ready_idx").on(
+			table.teamId,
+			table.status,
+			table.scheduledTime,
+			table.priority
+		),
 		index("call_queue_user_id_idx").on(table.userId)
 	]
 )
@@ -1994,6 +2004,12 @@ export const campaignQueue = pgTable(
 		index("campaign_queue_status_idx").on(table.status),
 		index("campaign_queue_priority_idx").on(table.priority),
 		index("campaign_queue_scheduled_time_idx").on(table.scheduledTime),
+		index("campaign_queue_ready_idx").on(
+			table.campaignId,
+			table.status,
+			table.scheduledTime,
+			table.priority
+		),
 		index("campaign_queue_retry_count_idx").on(table.retryCount),
 		index("campaign_queue_user_id_idx").on(table.userId)
 	]

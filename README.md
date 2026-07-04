@@ -257,3 +257,7 @@ GitHub Actions runs the same flow on every push and pull request.
 - Contribution guidance: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security reporting: [SECURITY.md](SECURITY.md)
 - License terms: [LICENSE](LICENSE)
+
+## Documentation
+
+- [Production readiness notes](docs/production-readiness.md)

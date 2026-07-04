@@ -298,7 +298,7 @@ async function processTeamCallQueueDirect(
 		}
 	}
 
-	const queueEntries = await db_ws
+	let queueEntries = await db_ws
 		.select({
 			id: callQueue.id,
 			leadId: callQueue.leadId,
@@ -347,14 +347,39 @@ async function processTeamCallQueueDirect(
 
 	const now = new Date()
 	const queueIds = queueEntries.map((entry) => entry.id)
-	await db_ws
+	const claimedQueueRows = await db_ws
 		.update(callQueue)
 		.set({
 			status: "calling",
 			startedAt: now,
 			updatedAt: now
 		})
-		.where(inArray(callQueue.id, queueIds))
+		.where(
+			and(
+				inArray(callQueue.id, queueIds),
+				eq(callQueue.status, "pending")
+			)
+		)
+		.returning({ id: callQueue.id })
+
+	const claimedQueueIds = new Set(claimedQueueRows.map((row) => row.id))
+	queueEntries = queueEntries.filter((entry) => claimedQueueIds.has(entry.id))
+
+	if (!queueEntries.length) {
+		return {
+			success: true,
+			data: {
+				processed: 0,
+				results: [],
+				successful: 0,
+				failed: 0,
+				retries: 0,
+				message:
+					"No queued calls could be claimed for processing. They may already be running in another processor."
+			},
+			error: null
+		}
+	}
 
 	const results: Array<{
 		queueId: number

@@ -66,3 +66,35 @@ export function constantTimeEqual(a: string, b: string) {
 	}
 	return timingSafeEqual(aBuffer, bBuffer)
 }
+
+const DEFAULT_WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS = 600
+
+export function resolveWebhookTimestampToleranceMs() {
+	const raw = process.env.TELEPHONY_WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS
+	if (!raw?.trim()) {
+		return DEFAULT_WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS * 1000
+	}
+
+	const parsed = Number(raw)
+	if (!Number.isFinite(parsed) || parsed < 0) {
+		return DEFAULT_WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS * 1000
+	}
+
+	return parsed * 1000
+}
+
+export function isWebhookTimestampFresh(
+	timestamp: Date,
+	now = new Date(),
+	toleranceMs = resolveWebhookTimestampToleranceMs()
+) {
+	return Math.abs(now.getTime() - timestamp.getTime()) <= toleranceMs
+}
+
+export function parseUnixTimestampSeconds(value: string) {
+	const parsed = Number(value)
+	if (!Number.isFinite(parsed)) {
+		return null
+	}
+	return new Date(parsed * 1000)
+}

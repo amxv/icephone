@@ -5,7 +5,9 @@ import type {
 } from "@/lib/telephony/types"
 import {
 	computeWebhookDedupeKey,
+	isWebhookTimestampFresh,
 	parseJsonObject,
+	parseUnixTimestampSeconds,
 	safeParseDate,
 	safeParseNumber
 } from "@/lib/telephony/webhooks/shared"
@@ -36,6 +38,11 @@ export const telnyxWebhookAdapter: TelephonyWebhookAdapter = {
 		const publicKeyPem = resolveTelnyxPublicKey()
 
 		if (!signature || !timestamp || !publicKeyPem) {
+			return false
+		}
+
+		const signedAt = parseUnixTimestampSeconds(timestamp)
+		if (!signedAt || !isWebhookTimestampFresh(signedAt)) {
 			return false
 		}
 
